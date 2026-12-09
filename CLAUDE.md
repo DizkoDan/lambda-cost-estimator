@@ -15,9 +15,25 @@ No backend, no AWS credentials, no runtime dependencies.
 ## Commands
 
 ```bash
-npm test     # run unit tests
-npm start    # serve src/ at http://localhost:8080
+npm run check          # syntax + asset reference checks
+npm test               # unit tests
+npm run test:coverage  # tests with the 90% line-coverage gate used in CI
+npm run build          # build dist/
+npm start              # serve src/ at http://localhost:8080
 ```
+
+Run `npm run check && npm run test:coverage && npm run build` before committing;
+this is exactly what CI runs.
+
+## CI/CD
+
+- Workflow: `.github/workflows/ci.yml` with jobs `test` → `build` → `deploy`.
+- Deploys use the Netlify CLI with `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` secrets.
+  Never print or echo these values.
+- Deploy only the `dist/` artifact produced by the `build` job; don't rebuild in `deploy`.
+- Never interpolate `${{ github.event.* }}` text (commit messages, PR titles) directly into
+  `run:` scripts. Pass it through `env:` to avoid script injection.
+- `index.html` must keep `<meta name="build" content="dev">`; the build script replaces it.
 
 ## Conventions
 

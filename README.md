@@ -36,6 +36,59 @@ npm test      # run the unit tests
 npm start     # open http://localhost:8080
 ```
 
+### Scripts
+
+| Command                 | What it does                                                  |
+| ----------------------- | ------------------------------------------------------------- |
+| `npm start`             | Serve `src/` locally on port 8080 (set `PORT` to change)      |
+| `npm run check`         | Syntax-check all JS and verify assets referenced by the page  |
+| `npm test`              | Run unit tests with Node's built-in test runner               |
+| `npm run test:coverage` | Run tests and fail if line coverage of pricing logic is < 90% |
+| `npm run build`         | Copy `src/` to `dist/` and stamp the version and commit       |
+| `npm run preview`       | Serve the built `dist/` folder                                |
+
+## CI/CD
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs on every push to
+`main` and on every pull request:
+
+```
+ ┌──────────────┐     ┌─────────┐     ┌────────────────────┐
+ │ Check & test │ ──▶ │  Build  │ ──▶ │ Deploy to Netlify  │
+ └──────────────┘     └─────────┘     └────────────────────┘
+  static checks        npm run build    production deploy
+  unit tests +         upload dist/     (main branch only)
+  coverage gate        as artifact
+```
+
+1. **Check & test** runs `npm run check` and the coverage-gated test suite.
+2. **Build** produces `dist/` and uploads it as a workflow artifact, so the exact
+   files that were tested and built are the ones deployed.
+3. **Deploy** downloads the artifact and publishes it with the Netlify CLI. It only
+   runs for pushes to `main`, and it reports the live URL in the job summary and
+   on the `production` environment.
+
+### Deployment setup
+
+The site is deployed by the workflow, not by Netlify's own build system.
+
+1. In Netlify, create a new site without connecting a Git repository (for example
+   **Add new project → Deploy manually**, or `npx netlify-cli sites:create`).
+   If you do connect the repository, turn off Netlify builds for it so the site
+   isn't built twice.
+2. Copy the site's **Project ID** from *Project configuration → General*.
+3. Create a personal access token under *User settings → Applications*.
+4. In the GitHub repository, add two Actions secrets under
+   *Settings → Secrets and variables → Actions*:
+
+   | Secret               | Value                       |
+   | -------------------- | --------------------------- |
+   | `NETLIFY_AUTH_TOKEN` | the personal access token   |
+   | `NETLIFY_SITE_ID`    | the site's Project ID       |
+
+Security headers (CSP, frame and sniffing protection) are set in
+[`src/_headers`](src/_headers) and ship with every deploy.
+
 ## Project structure
 
 ```
@@ -45,10 +98,15 @@ src/
   app.js            form handling and rendering
   pricing.js        pure calculation and validation logic
   pricing-data.js   published AWS rates
+  _headers          Netlify response headers
 tests/
   pricing.test.js   unit tests (node:test)
 scripts/
+  build.mjs         builds dist/ with version and commit metadata
+  check.mjs         dependency-free static checks
   serve.mjs         tiny static server for local development
+.github/workflows/
+  ci.yml            check → build → deploy pipeline
 ```
 
 ## Limitations

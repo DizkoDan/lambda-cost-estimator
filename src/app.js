@@ -48,5 +48,8 @@ document.getElementById('rates-note').textContent =
   `Rates: ${PRICING.region}, last reviewed ${PRICING.lastReviewed}. ` +
   'Estimates exclude data transfer, provisioned concurrency and other AWS services.';
 
+const build = document.querySelector('meta[name="build"]')?.content ?? 'dev';
+document.getElementById('build-info').textContent = `Build ${build}`;
+
 form.addEventListener('input', render);
 render();
