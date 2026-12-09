@@ -8,5 +8,8 @@ export const PRICING = Object.freeze({
   region: 'us-east-1',
   lastReviewed: '2026-12',
   requestsPerMillion: 0.2,
-  gbSecond: 0.0000166667,
+  gbSecond: Object.freeze({
+    x86_64: 0.0000166667,
+    arm64: 0.0000133334,
+  }),
 });

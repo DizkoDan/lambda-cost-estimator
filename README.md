@@ -1,8 +1,8 @@
 # Lambda Cost Estimator
 
 A small, dependency-free web app that estimates the monthly on-demand cost of an
-AWS Lambda function from three inputs: requests per month, average duration and
-configured memory.
+AWS Lambda function from its request volume, average duration, configured memory
+and CPU architecture (x86_64 or arm64/Graviton).
 
 Everything runs in the browser. There is no backend and no AWS account is needed.
 
@@ -15,10 +15,13 @@ AWS Lambda on-demand pricing has two parts:
 | Requests  | A flat rate per million invocations                                    |
 | Compute   | GB-seconds: billed duration (rounded up to 1 ms) × configured memory  |
 
+The GB-second rate depends on architecture: arm64 (Graviton) is roughly 20%
+cheaper than x86_64. The request rate is the same for both.
+
 ```
 compute GB-s  = requests × ceil(duration ms) / 1000 × memory (GB)
 monthly cost  = requests / 1,000,000 × request rate
-              + compute GB-s × GB-second rate
+              + compute GB-s × GB-second rate[architecture]
 ```
 
 Rates are for `us-east-1` and live in [`src/pricing-data.js`](src/pricing-data.js).

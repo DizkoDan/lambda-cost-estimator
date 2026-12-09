@@ -13,6 +13,7 @@ function readInput() {
     requestsPerMonth: Number(data.get('requestsPerMonth')),
     avgDurationMs: Number(data.get('avgDurationMs')),
     memoryMb: Number(data.get('memoryMb')),
+    architecture: data.get('architecture'),
   };
 }
 

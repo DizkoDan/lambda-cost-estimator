@@ -29,6 +29,13 @@
           Memory (MB)
           <input name="memoryMb" type="number" min="128" max="10240" step="1" value="512" required />
         </label>
+        <label>
+          Architecture
+          <select name="architecture">
+            <option value="x86_64">x86_64</option>
+            <option value="arm64">arm64 (Graviton)</option>
+          </select>
+        </label>
       </form>
 
       <section aria-live="polite">

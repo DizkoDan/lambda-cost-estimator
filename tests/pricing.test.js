@@ -29,6 +29,25 @@ test('total is the sum of request and compute cost', () => {
   close(r.totalCost, r.requestCost + r.computeCost, 'total');
 });
 
+test('arm64 compute is cheaper than x86_64 for the same workload', () => {
+  const x86 = estimateMonthlyCost({ ...base, architecture: 'x86_64' });
+  const arm = estimateMonthlyCost({ ...base, architecture: 'arm64' });
+  close(arm.computeGbSeconds, x86.computeGbSeconds, 'GB-seconds are architecture-independent');
+  close(arm.computeCost, arm.computeGbSeconds * 0.0000133334, 'arm64 compute cost');
+  assert.ok(arm.computeCost < x86.computeCost);
+  close(arm.requestCost, x86.requestCost, 'request cost is architecture-independent');
+});
+
+test('defaults to x86_64 when no architecture is given', () => {
+  const implicit = estimateMonthlyCost(base);
+  const explicit = estimateMonthlyCost({ ...base, architecture: 'x86_64' });
+  close(implicit.totalCost, explicit.totalCost, 'total');
+});
+
+test('rejects unknown architectures', () => {
+  assert.equal(validateInput({ ...base, architecture: 'mips' }).length, 1);
+});
+
 test('zero requests costs nothing', () => {
   const r = estimateMonthlyCost({ ...base, requestsPerMonth: 0 });
   assert.equal(r.totalCost, 0);

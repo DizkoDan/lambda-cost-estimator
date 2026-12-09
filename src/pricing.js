@@ -10,7 +10,9 @@ export const LIMITS = Object.freeze({
  * Validate raw estimator input. Returns a list of human-readable problems;
  * an empty list means the input is usable.
  */
-export function validateInput({ requestsPerMonth, avgDurationMs, memoryMb }) {
+export const ARCHITECTURES = Object.freeze(Object.keys(PRICING.gbSecond));
+
+export function validateInput({ requestsPerMonth, avgDurationMs, memoryMb, architecture = 'x86_64' }) {
   const errors = [];
 
   if (!Number.isFinite(requestsPerMonth) || requestsPerMonth < 0) {
@@ -31,6 +33,10 @@ export function validateInput({ requestsPerMonth, avgDurationMs, memoryMb }) {
     );
   }
 
+  if (!ARCHITECTURES.includes(architecture)) {
+    errors.push(`Architecture must be one of: ${ARCHITECTURES.join(', ')}.`);
+  }
+
   return errors;
 }
 
@@ -38,7 +44,8 @@ export function validateInput({ requestsPerMonth, avgDurationMs, memoryMb }) {
  * Estimate the monthly cost of a single Lambda function.
  *
  * Lambda bills duration rounded up to the nearest millisecond, multiplied by
- * the configured memory, giving a GB-second figure.
+ * the configured memory, giving a GB-second figure. arm64 (Graviton) functions
+ * are billed at a lower GB-second rate than x86_64.
  */
 export function estimateMonthlyCost(input) {
   const errors = validateInput(input);
@@ -46,14 +53,14 @@ export function estimateMonthlyCost(input) {
     throw new RangeError(errors.join(' '));
   }
 
-  const { requestsPerMonth, avgDurationMs, memoryMb } = input;
+  const { requestsPerMonth, avgDurationMs, memoryMb, architecture = 'x86_64' } = input;
 
   const billedDurationSeconds = Math.ceil(avgDurationMs) / 1000;
   const memoryGb = memoryMb / 1000;
   const computeGbSeconds = requestsPerMonth * billedDurationSeconds * memoryGb;
 
   const requestCost = (requestsPerMonth / 1_000_000) * PRICING.requestsPerMillion;
-  const computeCost = computeGbSeconds * PRICING.gbSecond;
+  const computeCost = computeGbSeconds * PRICING.gbSecond[architecture];
 
   return {
     computeGbSeconds,
