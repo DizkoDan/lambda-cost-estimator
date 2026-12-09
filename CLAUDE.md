@@ -9,7 +9,9 @@ No backend, no AWS credentials, no runtime dependencies.
 
 - `src/pricing-data.js` holds the published AWS rates (single source of truth for numbers).
 - `src/pricing.js` holds pure calculation and validation logic. No DOM access here.
-- `src/app.js` wires the form to the calculator. No pricing math here.
+- `src/url-state.js` maps input to/from query parameters. Pure, no DOM access.
+- `src/app.js` wires the form to the calculator. No pricing math here. It is the
+  only module allowed to touch the DOM, and is excluded from coverage.
 - `tests/` uses Node's built-in test runner (`node:test`).
 
 ## Commands
@@ -40,7 +42,10 @@ this is exactly what CI runs.
 - Keep the project dependency-free. Use Node built-ins (`node:test`, `node:fs`, etc.)
   instead of adding packages. Ask before introducing any dependency.
 - ES modules everywhere (`"type": "module"`). Browser code must run unbundled.
-- Every change to `src/pricing.js` needs matching tests in `tests/pricing.test.js`.
+- Every change to a pure module in `src/` needs matching tests in `tests/<module>.test.js`.
+- Adding a new input means updating: `validateInput`, `estimateMonthlyCost`, the form in
+  `index.html`, `readInput` in `app.js`, `PARAM_NAMES` in `url-state.js`, and the README
+  parameter table.
 - Rates live only in `src/pricing-data.js`. Never hard-code a price elsewhere.
 - When rates change, update `lastReviewed` in `src/pricing-data.js`.
 - Prefer small, focused commits with imperative subject lines (e.g. "Add arm64 pricing").

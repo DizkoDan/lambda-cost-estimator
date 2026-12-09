@@ -1,8 +1,10 @@
 import { estimateMonthlyCost, validateInput, formatUsd } from './pricing.js';
 import { PRICING } from './pricing-data.js';
+import { toQueryString, fromQueryString } from './url-state.js';
 
 const form = document.getElementById('estimator');
 const errorList = document.getElementById('errors');
+const copyButton = document.getElementById('copy-link');
 const fields = Object.fromEntries(
   [...document.querySelectorAll('[data-field]')].map((el) => [el.dataset.field, el]),
 );
@@ -17,6 +19,20 @@ function readInput() {
     architecture: data.get('architecture'),
     includeFreeTier: data.get('includeFreeTier') === 'on',
   };
+}
+
+function applyInput(input) {
+  for (const [name, value] of Object.entries(input)) {
+    const control = form.elements.namedItem(name);
+    if (!control) continue;
+    if (control.type === 'checkbox') control.checked = Boolean(value);
+    else control.value = String(value);
+  }
+}
+
+function syncUrl(input) {
+  const query = toQueryString(input);
+  history.replaceState(null, '', query ? `?${query}` : location.pathname);
 }
 
 const formatCount = (n) => Math.round(n).toLocaleString('en-US');
@@ -42,6 +58,7 @@ function render() {
     return;
   }
 
+  syncUrl(input);
   const result = estimateMonthlyCost(input);
   fields.requestCost.textContent = formatUsd(result.requestCost);
   fields.computeCost.textContent = formatUsd(result.computeCost);
@@ -59,5 +76,16 @@ document.getElementById('rates-note').textContent =
 const build = document.querySelector('meta[name="build"]')?.content ?? 'dev';
 document.getElementById('build-info').textContent = `Build ${build}`;
 
+copyButton.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    copyButton.textContent = 'Link copied';
+  } catch {
+    copyButton.textContent = 'Copy failed';
+  }
+  setTimeout(() => (copyButton.textContent = 'Copy link'), 2000);
+});
+
+applyInput(fromQueryString(location.search));
 form.addEventListener('input', render);
 render();

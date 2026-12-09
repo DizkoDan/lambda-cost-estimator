@@ -6,6 +6,22 @@ CPU architecture (x86_64 or arm64/Graviton) and ephemeral storage size.
 
 Everything runs in the browser. There is no backend and no AWS account is needed.
 
+Inputs are kept in the page URL, so any estimate can be bookmarked or shared with
+**Copy link**, for example:
+
+```
+/?requests=2500000&duration=250&memory=1024&storage=2048&arch=arm64&free=1
+```
+
+| Parameter  | Input                                 |
+| ---------- | ------------------------------------- |
+| `requests` | Requests per month                    |
+| `duration` | Average duration in milliseconds      |
+| `memory`   | Configured memory in MB (128–10240)   |
+| `storage`  | Ephemeral storage in MB (512–10240)   |
+| `arch`     | `x86_64` or `arm64`                   |
+| `free`     | `1` to apply the monthly free tier    |
+
 ## How the estimate works
 
 AWS Lambda on-demand pricing has two parts:
@@ -58,7 +74,7 @@ npm start     # open http://localhost:8080
 | `npm start`             | Serve `src/` locally on port 8080 (set `PORT` to change)      |
 | `npm run check`         | Syntax-check all JS and verify assets referenced by the page  |
 | `npm test`              | Run unit tests with Node's built-in test runner               |
-| `npm run test:coverage` | Run tests and fail if line coverage of pricing logic is < 90% |
+| `npm run test:coverage` | Run tests and fail if line coverage of `src/` logic is < 90%  |
 | `npm run build`         | Copy `src/` to `dist/` and stamp the version and commit       |
 | `npm run preview`       | Serve the built `dist/` folder                                |
 
@@ -113,9 +129,11 @@ src/
   app.js            form handling and rendering
   pricing.js        pure calculation and validation logic
   pricing-data.js   published AWS rates
+  url-state.js      query-string serialisation for shareable links
   _headers          Netlify response headers
 tests/
-  pricing.test.js   unit tests (node:test)
+  pricing.test.js   calculation tests (node:test)
+  url-state.test.js shareable-link tests
 scripts/
   build.mjs         builds dist/ with version and commit metadata
   check.mjs         dependency-free static checks
