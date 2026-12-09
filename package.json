@@ -1,0 +1,14 @@
+{
+  "name": "lambda-cost-estimator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-based monthly cost estimator for AWS Lambda functions.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs src",
+    "test": "node --test"
+  }
+}

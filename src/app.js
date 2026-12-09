@@ -1,0 +1,52 @@
+import { estimateMonthlyCost, validateInput, formatUsd } from './pricing.js';
+import { PRICING } from './pricing-data.js';
+
+const form = document.getElementById('estimator');
+const errorList = document.getElementById('errors');
+const fields = Object.fromEntries(
+  [...document.querySelectorAll('[data-field]')].map((el) => [el.dataset.field, el]),
+);
+
+function readInput() {
+  const data = new FormData(form);
+  return {
+    requestsPerMonth: Number(data.get('requestsPerMonth')),
+    avgDurationMs: Number(data.get('avgDurationMs')),
+    memoryMb: Number(data.get('memoryMb')),
+  };
+}
+
+function showErrors(errors) {
+  errorList.replaceChildren(
+    ...errors.map((message) => {
+      const li = document.createElement('li');
+      li.textContent = message;
+      return li;
+    }),
+  );
+  errorList.hidden = errors.length === 0;
+}
+
+function render() {
+  const input = readInput();
+  const errors = validateInput(input);
+  showErrors(errors);
+
+  if (errors.length > 0) {
+    Object.values(fields).forEach((el) => (el.textContent = '–'));
+    return;
+  }
+
+  const result = estimateMonthlyCost(input);
+  fields.requestCost.textContent = formatUsd(result.requestCost);
+  fields.computeCost.textContent = formatUsd(result.computeCost);
+  fields.totalCost.textContent = formatUsd(result.totalCost);
+  fields.computeGbSeconds.textContent = Math.round(result.computeGbSeconds).toLocaleString('en-US');
+}
+
+document.getElementById('rates-note').textContent =
+  `Rates: ${PRICING.region}, last reviewed ${PRICING.lastReviewed}. ` +
+  'Estimates exclude data transfer, provisioned concurrency and other AWS services.';
+
+form.addEventListener('input', render);
+render();

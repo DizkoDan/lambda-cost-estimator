@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lambda Cost Estimator</title>
+    <meta name="description" content="Estimate the monthly cost of an AWS Lambda function." />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Lambda Cost Estimator</h1>
+        <p class="subtitle">Monthly on-demand cost for a single AWS Lambda function.</p>
+      </header>
+
+      <form id="estimator" novalidate>
+        <label>
+          Requests per month
+          <input name="requestsPerMonth" type="number" min="0" step="1" value="1000000" required />
+        </label>
+        <label>
+          Average duration (ms)
+          <input name="avgDurationMs" type="number" min="1" max="900000" step="1" value="120" required />
+        </label>
+        <label>
+          Memory (MB)
+          <input name="memoryMb" type="number" min="128" max="10240" step="1" value="512" required />
+        </label>
+      </form>
+
+      <section aria-live="polite">
+        <ul id="errors" class="errors" hidden></ul>
+        <table id="breakdown">
+          <tbody>
+            <tr><th scope="row">Requests</th><td data-field="requestCost">–</td></tr>
+            <tr><th scope="row">Compute (<span data-field="computeGbSeconds">–</span> GB-s)</th><td data-field="computeCost">–</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Estimated monthly total</th><td data-field="totalCost">–</td></tr>
+          </tfoot>
+        </table>
+      </section>
+
+      <footer>
+        <p id="rates-note"></p>
+      </footer>
+    </main>
+  </body>
+</html>
