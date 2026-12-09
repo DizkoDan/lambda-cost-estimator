@@ -14,6 +14,12 @@ No backend, no AWS credentials, no runtime dependencies.
   only module allowed to touch the DOM, and is excluded from coverage.
 - `tests/` uses Node's built-in test runner (`node:test`).
 
+## Domain rules
+- AWS bills memory and storage in binary units. Convert MB to GB by dividing by 1024,
+  never 1000 (e.g. 512 MB = 0.5 GB, 128 MB = 0.125 GB).
+- Check expected values in tests against AWS's published pricing examples,
+  not against the code's own output.
+
 ## Commands
 
 ```bash
