@@ -30,6 +30,10 @@
           <input name="memoryMb" type="number" min="128" max="10240" step="1" value="512" required />
         </label>
         <label>
+          Ephemeral storage (MB)
+          <input name="ephemeralStorageMb" type="number" min="512" max="10240" step="1" value="512" required />
+        </label>
+        <label>
           Architecture
           <select name="architecture">
             <option value="x86_64">x86_64</option>
@@ -48,6 +52,7 @@
           <tbody>
             <tr><th scope="row">Requests (<span data-field="billableRequests">–</span> billable)</th><td data-field="requestCost">–</td></tr>
             <tr><th scope="row">Compute (<span data-field="billableGbSeconds">–</span> billable GB-s)</th><td data-field="computeCost">–</td></tr>
+            <tr><th scope="row">Ephemeral storage (<span data-field="storageGbSeconds">–</span> GB-s)</th><td data-field="storageCost">–</td></tr>
           </tbody>
           <tfoot>
             <tr><th scope="row">Estimated monthly total</th><td data-field="totalCost">–</td></tr>

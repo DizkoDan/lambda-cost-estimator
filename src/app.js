@@ -13,6 +13,7 @@ function readInput() {
     requestsPerMonth: Number(data.get('requestsPerMonth')),
     avgDurationMs: Number(data.get('avgDurationMs')),
     memoryMb: Number(data.get('memoryMb')),
+    ephemeralStorageMb: Number(data.get('ephemeralStorageMb')),
     architecture: data.get('architecture'),
     includeFreeTier: data.get('includeFreeTier') === 'on',
   };
@@ -44,6 +45,8 @@ function render() {
   const result = estimateMonthlyCost(input);
   fields.requestCost.textContent = formatUsd(result.requestCost);
   fields.computeCost.textContent = formatUsd(result.computeCost);
+  fields.storageCost.textContent = formatUsd(result.storageCost);
+  fields.storageGbSeconds.textContent = formatCount(result.storageGbSeconds);
   fields.totalCost.textContent = formatUsd(result.totalCost);
   fields.billableRequests.textContent = formatCount(result.billableRequests);
   fields.billableGbSeconds.textContent = formatCount(result.billableGbSeconds);

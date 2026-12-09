@@ -2,7 +2,7 @@
 
 A small, dependency-free web app that estimates the monthly on-demand cost of an
 AWS Lambda function from its request volume, average duration, configured memory
-and CPU architecture (x86_64 or arm64/Graviton).
+CPU architecture (x86_64 or arm64/Graviton) and ephemeral storage size.
 
 Everything runs in the browser. There is no backend and no AWS account is needed.
 
@@ -14,21 +14,26 @@ AWS Lambda on-demand pricing has two parts:
 | --------- | ---------------------------------------------------------------------- |
 | Requests  | A flat rate per million invocations                                    |
 | Compute   | GB-seconds: billed duration (rounded up to 1 ms) × configured memory  |
+| Storage   | GB-seconds of ephemeral storage (`/tmp`) configured above 512 MB       |
 
 When **Apply monthly free tier** is ticked, the AWS Free Tier allowance of
 1,000,000 requests and 400,000 GB-seconds per month is deducted before pricing.
 The allowance is shared by every function in an account, so the estimate assumes
 this function is the only one using it.
 
+The free tier does not apply to ephemeral storage.
+
 The GB-second rate depends on architecture: arm64 (Graviton) is roughly 20%
 cheaper than x86_64. The request rate is the same for both.
 
 ```
 compute GB-s   = requests × ceil(duration ms) / 1000 × memory (GB)
+storage GB-s   = requests × ceil(duration ms) / 1000 × (storage − 512 MB) in GB
 billable reqs  = max(0, requests − free requests)
 billable GB-s  = max(0, compute GB-s − free GB-s)
 monthly cost   = billable reqs / 1,000,000 × request rate
                + billable GB-s × GB-second rate[architecture]
+               + storage GB-s × storage rate
 ```
 
 Rates are for `us-east-1` and live in [`src/pricing-data.js`](src/pricing-data.js).

@@ -24,9 +24,33 @@ test('rounds duration up to the nearest millisecond', () => {
   close(rounded.computeGbSeconds, exact.computeGbSeconds, 'rounded GB-seconds');
 });
 
-test('total is the sum of request and compute cost', () => {
-  const r = estimateMonthlyCost({ ...base, memoryMb: 1024 });
-  close(r.totalCost, r.requestCost + r.computeCost, 'total');
+test('total is the sum of request, compute and storage cost', () => {
+  const r = estimateMonthlyCost({ ...base, memoryMb: 1024, ephemeralStorageMb: 4096 });
+  close(r.totalCost, r.requestCost + r.computeCost + r.storageCost, 'total');
+});
+
+test('default 512 MB ephemeral storage is free', () => {
+  const r = estimateMonthlyCost(base);
+  assert.equal(r.storageGbSeconds, 0);
+  assert.equal(r.storageCost, 0);
+});
+
+test('charges ephemeral storage above 512 MB', () => {
+  const r = estimateMonthlyCost({ ...base, ephemeralStorageMb: 1536 });
+  // 1,000,000 invocations * 0.1 s * (1536 - 512) / 1000 GB
+  close(r.storageGbSeconds, 102_400, 'storage GB-seconds');
+  close(r.storageCost, 102_400 * 0.0000000309, 'storage cost');
+});
+
+test('free tier does not cover ephemeral storage', () => {
+  const r = estimateMonthlyCost({ ...base, ephemeralStorageMb: 10240, includeFreeTier: true });
+  assert.equal(r.computeCost, 0);
+  assert.ok(r.storageCost > 0);
+});
+
+test('rejects ephemeral storage outside 512–10240 MB', () => {
+  assert.equal(validateInput({ ...base, ephemeralStorageMb: 256 }).length, 1);
+  assert.equal(validateInput({ ...base, ephemeralStorageMb: 10241 }).length, 1);
 });
 
 test('arm64 compute is cheaper than x86_64 for the same workload', () => {
