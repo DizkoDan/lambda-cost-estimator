@@ -29,7 +29,9 @@ this is exactly what CI runs.
 
 ## CI/CD
 
-- Workflow: `.github/workflows/ci.yml` with jobs `test` → `build` → `deploy`.
+- Workflow: `.github/workflows/ci.yml` with jobs `test` → `build` → `preview` (PRs) or
+  `deploy` (pushes to `main`).
+- Only the `deploy` job may pass `--prod`. Previews use `--alias=pr-<number>`.
 - Deploys use the Netlify CLI with `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` secrets.
   Never print or echo these values.
 - Deploy only the `dist/` artifact produced by the `build` job; don't rebuild in `deploy`.

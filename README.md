@@ -84,20 +84,28 @@ The [GitHub Actions workflow](.github/workflows/ci.yml) runs on every push to
 `main` and on every pull request:
 
 ```
- ┌──────────────┐     ┌─────────┐     ┌────────────────────┐
- │ Check & test │ ──▶ │  Build  │ ──▶ │ Deploy to Netlify  │
- └──────────────┘     └─────────┘     └────────────────────┘
-  static checks        npm run build    production deploy
-  unit tests +         upload dist/     (main branch only)
-  coverage gate        as artifact
+ ┌──────────────┐    ┌─────────┐    ┌─────────────────────────┐
+ │ Check & test │ ─▶ │  Build  │ ┬▶ │ Deploy preview (PRs)    │
+ └──────────────┘    └─────────┘ │  └─────────────────────────┘
+                                 │  ┌─────────────────────────┐
+                                 └▶ │ Deploy to production    │
+                                    │ (pushes to main)        │
+                                    └─────────────────────────┘
 ```
 
 1. **Check & test** runs `npm run check` and the coverage-gated test suite.
 2. **Build** produces `dist/` and uploads it as a workflow artifact, so the exact
    files that were tested and built are the ones deployed.
-3. **Deploy** downloads the artifact and publishes it with the Netlify CLI. It only
-   runs for pushes to `main`, and it reports the live URL in the job summary and
-   on the `production` environment.
+3. **Deploy preview** runs for pull requests. It publishes the artifact as a
+   Netlify draft deploy at a stable `pr-<number>` alias, so each PR keeps the
+   same preview URL as it is updated. The URL appears in the job summary and on
+   the PR's `preview` environment. PRs from forks are skipped because GitHub
+   does not expose secrets to them.
+4. **Deploy to production** runs for pushes to `main` and publishes the artifact
+   as the live site, reporting the URL on the `production` environment.
+
+Runs for the same branch or PR cancel each other, so only the latest commit is
+deployed.
 
 ### Deployment setup
 
