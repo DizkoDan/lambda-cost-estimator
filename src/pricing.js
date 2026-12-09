@@ -46,6 +46,10 @@ export function validateInput({ requestsPerMonth, avgDurationMs, memoryMb, archi
  * Lambda bills duration rounded up to the nearest millisecond, multiplied by
  * the configured memory, giving a GB-second figure. arm64 (Graviton) functions
  * are billed at a lower GB-second rate than x86_64.
+ *
+ * When `includeFreeTier` is true the monthly free allowance is deducted first.
+ * The allowance is account-wide, so this assumes the function being estimated
+ * is the only one using it.
  */
 export function estimateMonthlyCost(input) {
   const errors = validateInput(input);
@@ -53,17 +57,29 @@ export function estimateMonthlyCost(input) {
     throw new RangeError(errors.join(' '));
   }
 
-  const { requestsPerMonth, avgDurationMs, memoryMb, architecture = 'x86_64' } = input;
+  const {
+    requestsPerMonth,
+    avgDurationMs,
+    memoryMb,
+    architecture = 'x86_64',
+    includeFreeTier = false,
+  } = input;
 
   const billedDurationSeconds = Math.ceil(avgDurationMs) / 1000;
   const memoryGb = memoryMb / 1000;
   const computeGbSeconds = requestsPerMonth * billedDurationSeconds * memoryGb;
 
-  const requestCost = (requestsPerMonth / 1_000_000) * PRICING.requestsPerMillion;
-  const computeCost = computeGbSeconds * PRICING.gbSecond[architecture];
+  const free = includeFreeTier ? PRICING.freeTier : { requests: 0, gbSeconds: 0 };
+  const billableRequests = Math.max(0, requestsPerMonth - free.requests);
+  const billableGbSeconds = Math.max(0, computeGbSeconds - free.gbSeconds);
+
+  const requestCost = (billableRequests / 1_000_000) * PRICING.requestsPerMillion;
+  const computeCost = billableGbSeconds * PRICING.gbSecond[architecture];
 
   return {
     computeGbSeconds,
+    billableRequests,
+    billableGbSeconds,
     requestCost,
     computeCost,
     totalCost: requestCost + computeCost,

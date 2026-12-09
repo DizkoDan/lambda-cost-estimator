@@ -74,6 +74,19 @@ select {
   color: var(--text);
 }
 
+label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+label.checkbox input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+
 input:focus,
 select:focus {
   outline: 2px solid var(--accent);

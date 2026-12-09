@@ -36,14 +36,18 @@
             <option value="arm64">arm64 (Graviton)</option>
           </select>
         </label>
+        <label class="checkbox">
+          <input name="includeFreeTier" type="checkbox" />
+          Apply monthly free tier (1M requests, 400,000 GB-s)
+        </label>
       </form>
 
       <section aria-live="polite">
         <ul id="errors" class="errors" hidden></ul>
         <table id="breakdown">
           <tbody>
-            <tr><th scope="row">Requests</th><td data-field="requestCost">–</td></tr>
-            <tr><th scope="row">Compute (<span data-field="computeGbSeconds">–</span> GB-s)</th><td data-field="computeCost">–</td></tr>
+            <tr><th scope="row">Requests (<span data-field="billableRequests">–</span> billable)</th><td data-field="requestCost">–</td></tr>
+            <tr><th scope="row">Compute (<span data-field="billableGbSeconds">–</span> billable GB-s)</th><td data-field="computeCost">–</td></tr>
           </tbody>
           <tfoot>
             <tr><th scope="row">Estimated monthly total</th><td data-field="totalCost">–</td></tr>

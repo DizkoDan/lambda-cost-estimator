@@ -14,8 +14,11 @@ function readInput() {
     avgDurationMs: Number(data.get('avgDurationMs')),
     memoryMb: Number(data.get('memoryMb')),
     architecture: data.get('architecture'),
+    includeFreeTier: data.get('includeFreeTier') === 'on',
   };
 }
+
+const formatCount = (n) => Math.round(n).toLocaleString('en-US');
 
 function showErrors(errors) {
   errorList.replaceChildren(
@@ -42,7 +45,8 @@ function render() {
   fields.requestCost.textContent = formatUsd(result.requestCost);
   fields.computeCost.textContent = formatUsd(result.computeCost);
   fields.totalCost.textContent = formatUsd(result.totalCost);
-  fields.computeGbSeconds.textContent = Math.round(result.computeGbSeconds).toLocaleString('en-US');
+  fields.billableRequests.textContent = formatCount(result.billableRequests);
+  fields.billableGbSeconds.textContent = formatCount(result.billableGbSeconds);
 }
 
 document.getElementById('rates-note').textContent =

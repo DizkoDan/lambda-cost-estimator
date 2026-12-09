@@ -15,13 +15,20 @@ AWS Lambda on-demand pricing has two parts:
 | Requests  | A flat rate per million invocations                                    |
 | Compute   | GB-seconds: billed duration (rounded up to 1 ms) × configured memory  |
 
+When **Apply monthly free tier** is ticked, the AWS Free Tier allowance of
+1,000,000 requests and 400,000 GB-seconds per month is deducted before pricing.
+The allowance is shared by every function in an account, so the estimate assumes
+this function is the only one using it.
+
 The GB-second rate depends on architecture: arm64 (Graviton) is roughly 20%
 cheaper than x86_64. The request rate is the same for both.
 
 ```
-compute GB-s  = requests × ceil(duration ms) / 1000 × memory (GB)
-monthly cost  = requests / 1,000,000 × request rate
-              + compute GB-s × GB-second rate[architecture]
+compute GB-s   = requests × ceil(duration ms) / 1000 × memory (GB)
+billable reqs  = max(0, requests − free requests)
+billable GB-s  = max(0, compute GB-s − free GB-s)
+monthly cost   = billable reqs / 1,000,000 × request rate
+               + billable GB-s × GB-second rate[architecture]
 ```
 
 Rates are for `us-east-1` and live in [`src/pricing-data.js`](src/pricing-data.js).
@@ -115,6 +122,7 @@ scripts/
 ## Limitations
 
 - Single region (`us-east-1`) rates.
-- Does not include the AWS Free Tier, data transfer, provisioned concurrency or
-  costs from other services the function calls.
+- Does not include data transfer, provisioned concurrency, tiered volume
+  discounts above 6 billion GB-seconds, or costs from other services the
+  function calls.
 - Uses a single average duration rather than a distribution of durations.

@@ -48,6 +48,35 @@ test('rejects unknown architectures', () => {
   assert.equal(validateInput({ ...base, architecture: 'mips' }).length, 1);
 });
 
+test('free tier is off by default', () => {
+  const r = estimateMonthlyCost(base);
+  assert.equal(r.billableRequests, base.requestsPerMonth);
+  close(r.billableGbSeconds, r.computeGbSeconds, 'billable GB-seconds');
+});
+
+test('free tier covers a small workload entirely', () => {
+  const r = estimateMonthlyCost({ ...base, includeFreeTier: true });
+  assert.equal(r.billableRequests, 0);
+  assert.equal(r.billableGbSeconds, 0);
+  assert.equal(r.totalCost, 0);
+});
+
+test('free tier is deducted before charging', () => {
+  const input = {
+    requestsPerMonth: 3_000_000,
+    avgDurationMs: 200,
+    memoryMb: 2048,
+    includeFreeTier: true,
+  };
+  const withFree = estimateMonthlyCost(input);
+  const withoutFree = estimateMonthlyCost({ ...input, includeFreeTier: false });
+
+  assert.equal(withFree.billableRequests, 2_000_000);
+  close(withFree.requestCost, 0.4, 'request cost after free tier');
+  close(withFree.billableGbSeconds, withoutFree.computeGbSeconds - 400_000, 'billable GB-s');
+  assert.ok(withFree.totalCost < withoutFree.totalCost);
+});
+
 test('zero requests costs nothing', () => {
   const r = estimateMonthlyCost({ ...base, requestsPerMonth: 0 });
   assert.equal(r.totalCost, 0);
