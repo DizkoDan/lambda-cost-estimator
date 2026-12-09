@@ -14,8 +14,47 @@ test('charges $0.20 per million requests', () => {
 
 test('computes GB-seconds from duration and memory', () => {
   const result = estimateMonthlyCost(base);
-  // 1,000,000 invocations * 0.1 s * 0.128 GB
-  close(result.computeGbSeconds, 12_800, 'GB-seconds');
+  // 1,000,000 invocations * 0.1 s * 0.125 GB (128 MB)
+  close(result.computeGbSeconds, 12_500, 'GB-seconds');
+});
+
+// Expected values below come from the worked examples on
+// https://aws.amazon.com/lambda/pricing/ (us-east-1, x86_64, free tier applied).
+
+test('matches the AWS mobile backend pricing example', () => {
+  // 1536 MB, 3M requests, 120 ms: 140,000 billable GB-s ($2.33) + 2M requests ($0.40)
+  const r = estimateMonthlyCost({
+    requestsPerMonth: 3_000_000,
+    avgDurationMs: 120,
+    memoryMb: 1536,
+    includeFreeTier: true,
+  });
+  close(r.billableGbSeconds, 140_000, 'billable GB-seconds');
+  assert.equal(r.computeCost.toFixed(2), '2.33');
+  assert.equal(r.requestCost.toFixed(2), '0.40');
+  assert.equal(r.totalCost.toFixed(2), '2.73');
+});
+
+test('matches the AWS ephemeral storage pricing example', () => {
+  // 4096 MB memory, 2048 MB ephemeral storage, 6M requests, 280 ms:
+  // 2,520,000 storage GB-s ($0.08), compute $105.33, requests $1.00, total $106.41
+  const r = estimateMonthlyCost({
+    requestsPerMonth: 6_000_000,
+    avgDurationMs: 280,
+    memoryMb: 4096,
+    ephemeralStorageMb: 2048,
+    includeFreeTier: true,
+  });
+  close(r.storageGbSeconds, 2_520_000, 'storage GB-seconds');
+  assert.equal(r.storageCost.toFixed(2), '0.08');
+  assert.equal(r.computeCost.toFixed(2), '105.33');
+  assert.equal(r.requestCost.toFixed(2), '1.00');
+  assert.equal(r.totalCost.toFixed(2), '106.41');
+});
+
+test('treats memory in binary units (1 GB = 1024 MB)', () => {
+  const r = estimateMonthlyCost({ ...base, requestsPerMonth: 1, avgDurationMs: 1000, memoryMb: 1024 });
+  close(r.computeGbSeconds, 1, 'one invocation of 1024 MB for 1 s');
 });
 
 test('rounds duration up to the nearest millisecond', () => {
@@ -37,9 +76,9 @@ test('default 512 MB ephemeral storage is free', () => {
 
 test('charges ephemeral storage above 512 MB', () => {
   const r = estimateMonthlyCost({ ...base, ephemeralStorageMb: 1536 });
-  // 1,000,000 invocations * 0.1 s * (1536 - 512) / 1000 GB
-  close(r.storageGbSeconds, 102_400, 'storage GB-seconds');
-  close(r.storageCost, 102_400 * 0.0000000309, 'storage cost');
+  // 1,000,000 invocations * 0.1 s * 1 GB above the included 512 MB
+  close(r.storageGbSeconds, 100_000, 'storage GB-seconds');
+  close(r.storageCost, 100_000 * 0.0000000309, 'storage cost');
 });
 
 test('free tier does not cover ephemeral storage', () => {

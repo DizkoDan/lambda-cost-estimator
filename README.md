@@ -43,8 +43,8 @@ The GB-second rate depends on architecture: arm64 (Graviton) is roughly 20%
 cheaper than x86_64. The request rate is the same for both.
 
 ```
-compute GB-s   = requests × ceil(duration ms) / 1000 × memory (GB)
-storage GB-s   = requests × ceil(duration ms) / 1000 × (storage − 512 MB) in GB
+compute GB-s   = requests × ceil(duration ms) / 1000 × memory MB / 1024
+storage GB-s   = requests × ceil(duration ms) / 1000 × (storage MB − 512) / 1024
 billable reqs  = max(0, requests − free requests)
 billable GB-s  = max(0, compute GB-s − free GB-s)
 monthly cost   = billable reqs / 1,000,000 × request rate

@@ -1,5 +1,8 @@
 import { PRICING } from './pricing-data.js';
 
+// AWS bills memory and storage in binary units: 1 GB = 1024 MB.
+const MB_PER_GB = 1024;
+
 export const LIMITS = Object.freeze({
   minMemoryMb: 128,
   maxMemoryMb: 10240,
@@ -87,11 +90,11 @@ export function estimateMonthlyCost(input) {
   } = input;
 
   const billedDurationSeconds = Math.ceil(avgDurationMs) / 1000;
-  const memoryGb = memoryMb / 1000;
+  const memoryGb = memoryMb / MB_PER_GB;
   const computeGbSeconds = requestsPerMonth * billedDurationSeconds * memoryGb;
 
   const extraStorageGb =
-    (ephemeralStorageMb - PRICING.ephemeralStorage.includedMb) / 1000;
+    (ephemeralStorageMb - PRICING.ephemeralStorage.includedMb) / MB_PER_GB;
   const storageGbSeconds = requestsPerMonth * billedDurationSeconds * extraStorageGb;
 
   const free = includeFreeTier ? PRICING.freeTier : { requests: 0, gbSeconds: 0 };
